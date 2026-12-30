@@ -60,5 +60,30 @@ app.post('/api/call', async (req, res) => {
   const apiToken = process.env.EXOTEL_API_TOKEN;
   const callerId = from || process.env.EXOTEL_CALLER_ID;
 
-  try
+  try {
+    const url = `https://api.exotel.com/v1/Accounts/${sid}/Calls/connect.json`;
+    const auth = Buffer.from(`${apiKey}:${apiToken}`).toString('base64');
+    const body = new URLSearchParams({
+      From: callerId,
+      To: to,
+      CallerId: callerId
+    });
 
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        Authorization: `Basic ${auth}`,
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
+      body
+    });
+
+    const data = await response.json();
+    res.status(response.ok ? 200 : 400).json(data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(`VirtualCall backend running on port ${PORT}`));
